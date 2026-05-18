@@ -42,7 +42,6 @@ Complete this sentence mentally: *"If applied, this commit will ___"*
 Rules:
 - Format: `type(scope): description`
 - Max 72 characters total
-- Lowercase
 - Imperative mood — `add` not `added`, `fix` not `fixed`
 - No trailing period
 
