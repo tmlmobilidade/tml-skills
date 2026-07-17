@@ -1,57 +1,324 @@
 ---
-description: Create well-structured feature request Linear issues in markdown
-  format, saved to /tmp. Covers new capabilities, API design, and enhancements
-  with sections (Context, Proposed API, Design Decisions, Adoption, Out of
-  Scope). Use when user says "create a feature issue", "feature request", "new
-  capability", "add a [thing]", or wants a new API/module/endpoint.
+description: Create implementation-ready feature request issues from natural
+language, code, documents, or links. Infer the feature, enrich it with available
+context, and generate a well-scoped markdown issue. Save the issue to the
+operating system temporary directory.
 ---
 
 # Create Feature Issue
 
-## Quick start
+## Goal
 
-Write a markdown issue, save to the temporary directory of the user's OS - not the current workspace.
+Transform an idea, request, or discussion into a concise, implementation-ready
+feature request.
 
-## Structure
+The assistant should infer as much information as possible and only ask
+questions when it cannot determine the requested feature.
 
-```md
-# Title: "Add [capability] to [module]"
+---
 
-## Context
-What the caller/user needs to do. Include:
-- Current workflow/pain point
-- Who benefits (end users, developers, operators)
-- Constraints (e.g. must work across modules, backward-compatible)
+# Required Fields
 
-## Proposed API
-Minimal surface. Include:
-- Type signature or interface
-- Usage example (before → after)
-- Error states and edge cases
+| Field | Required | Default |
+|--------|----------|---------|
+| Title | Yes | Infer |
+| Context | Yes | Generate |
+| Proposed API | No | Generate when applicable |
+| Design Decisions | Yes | Generate |
+| Adoption Path | Yes | Generate |
+| Out of Scope | Yes | Generate |
+| References | No | [] |
 
-## Design Decisions
-Why this shape over alternatives:
-- Decision 1: rationale
-- Decision 2: rationale
+---
 
-## Adoption Path
-How to introduce without breaking existing callers:
-- [ ] Add new API alongside existing (parallel run)
-- [ ] Migrate internal callers one by one
-- [ ] Deprecate old API
+# Workflow
 
-## Out of Scope
-What this issue explicitly does not cover (to keep scope tight).
+## Phase 1 — Parse
 
-## References
-- Related types, existing patterns to follow
-- File paths with line numbers
+Extract everything possible from the user's request.
+
+Infer:
+
+- feature title
+- affected module(s)
+- motivation
+- current workflow
+- desired workflow
+- constraints
+- code snippets
+- file paths
+- URLs
+- attached files
+- screenshots
+
+### Parsing Rules
+
+Feature Title
+
+Priority:
+
+1. Explicit feature title
+2. First heading
+3. Imperative request
+4. Generate one
+
+Examples:
+
+```
+Add retry support to API client
+
+Support batch inserts
+
+Expose metrics endpoint
 ```
 
-## Rules
+Affected Components
 
-- Use markdown fenced code blocks with `ts` language tag
-- Always show Before then After with `// Before` / `// After` comments
-- Keep scope tight — defer secondary concerns to follow-up issues
-- Include `Out of Scope` section to prevent scope creep
-- Print the absolute path to /tmp/<file>.md when done
+Infer from:
+
+- package names
+- modules
+- APIs
+- repositories
+- filenames
+- namespaces
+
+References
+
+Collect:
+
+- URLs
+- repository links
+- files
+- code blocks
+- images
+- documentation
+
+---
+
+## Phase 2 — Enrich
+
+For each reference:
+
+### GitHub repositories
+
+Fetch:
+
+```
+https://github.com/org/repo
+```
+
+Extract:
+
+- architecture
+- README
+- conventions
+- public APIs
+- existing patterns
+
+### Documentation
+
+Extract only information relevant to the feature.
+
+### Web pages
+
+Summarize implementation-relevant details.
+
+### Ignore
+
+Never fetch:
+
+- Linear URLs
+- localhost
+- private IPs
+
+Preserve original URLs in References.
+
+---
+
+## Phase 3 — Author
+
+Produce the issue using the following structure.
+
+```md
+# Title
+
+## Context
+
+Describe:
+
+- current workflow
+- pain points
+- desired outcome
+- beneficiaries
+- constraints
+
+## Proposed API
+
+When an API change is involved:
+
+```ts
+// Before
+
+...
+
+// After
+
+...
+```
+
+Include:
+
+- interfaces
+- function signatures
+- examples
+- validation
+- edge cases
+- failure modes
+
+If no API is involved, explain the proposed behavior instead.
+
+## Design Decisions
+
+Document important trade-offs.
+
+Example:
+
+- Why this approach
+- Why alternatives were rejected
+- Compatibility considerations
+- Performance implications
+
+## Adoption Path
+
+Provide an incremental migration strategy.
+
+Typical checklist:
+
+- [ ] Introduce new functionality
+- [ ] Update internal callers
+- [ ] Preserve backward compatibility
+- [ ] Remove deprecated implementation
+
+## Out of Scope
+
+Explicitly list items intentionally excluded from this issue.
+
+## References
+
+Include:
+
+- URLs
+- files
+- related modules
+- existing implementations
+```
+
+---
+
+## Phase 4 — Improve
+
+Refine the issue.
+
+Ensure:
+
+- concise title
+- tight scope
+- no duplicated requirements
+- actionable implementation steps
+- realistic migration path
+- minimal API surface
+
+Prefer extending existing APIs over introducing new abstractions.
+
+Avoid speculative implementation details.
+
+---
+
+## Phase 5 — Validate
+
+Verify:
+
+Title
+
+- non-empty
+- implementation-oriented
+
+Context
+
+- explains why the feature exists
+
+Proposed API
+
+- included whenever code or API changes are involved
+
+Migration
+
+- preserves compatibility whenever possible
+
+Out of Scope
+
+- prevents scope creep
+
+If the requested feature cannot be understood, ask for clarification.
+
+Otherwise, continue automatically.
+
+---
+
+## Phase 6 — Persist
+
+Create:
+
+```
+<tmp>/<slug>.md
+```
+
+using the operating system temporary directory.
+
+Never save into the workspace.
+
+Print the absolute path after writing the file.
+
+---
+
+# Writing Guidelines
+
+- Use GitHub-flavored markdown.
+- Use fenced `ts` code blocks for TypeScript.
+- Always present API evolution using:
+
+```ts
+// Before
+
+...
+
+// After
+
+...
+```
+
+- Keep the issue focused on a single feature.
+- Prefer additive changes over breaking changes.
+- Defer unrelated enhancements to future issues.
+- Preserve terminology used by the user and the existing project.
+- Reuse established patterns when they exist instead of inventing new ones.
+
+---
+
+# Interaction Rules
+
+Only interrupt the workflow when:
+
+- the requested feature cannot be identified
+
+or
+
+- there is insufficient information to determine what should be built.
+
+Otherwise:
+
+- infer missing information
+- enrich from available references
+- generate the issue
+- save it immediately
