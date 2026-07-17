@@ -1,10 +1,6 @@
 ---
-description: Create implementation-ready engineering issues from natural
-language, code, documents, or repository context. Supports bugs, feature
-requests, technical debt, refactoring, standardization, and improvement
-proposals. Infer the issue type automatically, enrich it using available
-references, generate a structured markdown issue, and save it to the operating
-system temporary directory.
+name: create-linear-issue-bug
+description: Create implementation-ready engineering issues from natural language, code, documents, or repository context. Supports bugs, feature requests, technical debt, refactoring, standardization, and improvement proposals. Infer the issue type automatically, enrich it using available references, generate a structured markdown issue, and save it to the operating system temporary directory.
 ---
 
 # Create Linear Issue

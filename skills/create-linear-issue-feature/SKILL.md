@@ -1,8 +1,6 @@
 ---
-description: Create implementation-ready feature request issues from natural
-language, code, documents, or links. Infer the feature, enrich it with available
-context, and generate a well-scoped markdown issue. Save the issue to the
-operating system temporary directory.
+name: create-linear-issue-feature
+description: Create implementation-ready feature request issues from natural language, code, documents, or links. Infer the feature, enrich it with available context, and generate a well-scoped markdown issue. Save the issue to the operating system temporary directory.
 ---
 
 # Create Feature Issue
